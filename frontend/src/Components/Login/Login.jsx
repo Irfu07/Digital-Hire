@@ -7,163 +7,171 @@ import axios from "axios";
 import "./Both.css";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+
 const Login = () => {
   const [passShow, setPassShow] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
+
   const submitHandler = async (e) => {
     e.preventDefault();
-    if (email === "") {
-      toast.error("email is required!", {
-        position: "top-center",
-      });
-    } else if (!email.includes("@")) {
-      toast.warning("includes @ in your email!", {
-        position: "top-center",
-      });
-    } else if (password === "") {
-      toast.error("password is required!", {
-        position: "top-center",
-      });
-    } else if (password.length < 6) {
-      toast.error("password must be 6 char!", {
-        position: "top-center",
-      });
-    } else {
-      try {
-        const config = {
-          headers: {
-            "Content-type": "application/json",
-          },
-        };
-        setLoading(true);
 
-        const { data } = await axios.post(
-          "https://rich-puce-peacock-kilt.cyclic.app/api/users/login",
-          {
-            email,
-            password,
-          },
-          config
-        );
-        console.log(data);
-        localStorage.setItem("userInfo", JSON.stringify(data));
-        console.log("user login succesfully done");
-        toast.success("User Login Successfuly", {
-          position: "top-center",
-        });
-        navigate("/mainhome");
+    // Frontend validations
+    if (email.trim() === "") {
+      return toast.error("Email is required!", {
+        position: "top-center",
+      });
+    }
 
-        setLoading(false);
-      } catch (error) {
-        setError(error.response.data.message);
-        const FError = error.response.data.message;
-        console.log(FError);
-        toast.error(FError, {
-          position: "top-center",
-        });
-        setLoading(false);
-      }
+    if (!email.includes("@")) {
+      return toast.warning("Email must include @", {
+        position: "top-center",
+      });
+    }
+
+    if (password.trim() === "") {
+      return toast.error("Password is required!", {
+        position: "top-center",
+      });
+    }
+
+    if (password.length < 6) {
+      return toast.error("Password must be at least 6 characters!", {
+        position: "top-center",
+      });
+    }
+
+    try {
+      setLoading(true);
+
+      const config = {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      };
+
+      const { data } = await axios.post(
+        "https://rich-puce-peacock-kilt.cyclic.app/api/users/login",
+        { email, password },
+        config
+      );
+
+      console.log(data);
+
+      localStorage.setItem("userInfo", JSON.stringify(data));
+
+      toast.success("Login Successful!", {
+        position: "top-center",
+      });
+
+      navigate("/mainhome");
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.message || "Something went wrong";
+
+      setError(errorMessage);
+
+      toast.error(errorMessage, {
+        position: "top-center",
+      });
+    } finally {
+      setLoading(false);
     }
   };
+
   return (
     <section className="login_section">
       <div style={{ display: "flex" }}>
-        <Box className="left_section" elevation={4}>
+        <Box className="left_section">
           <div style={{ marginLeft: "10px" }}>
             <h2>New to Naukri?</h2>
 
             <p>
-              <DoneIcon style={{ color: "#4a90e2", marginTop: "2%" }} /> One
-              click apply using naukri profile.
+              <DoneIcon style={{ color: "#4a90e2" }} /> One click apply using
+              naukri profile.
             </p>
             <p>
-              <DoneIcon style={{ color: "#4a90e2", marginTop: "2%" }} /> Get
-              relevant job recommendations.
+              <DoneIcon style={{ color: "#4a90e2" }} /> Get job recommendations.
             </p>
             <p>
-              <DoneIcon style={{ color: "#4a90e2", marginTop: "2%" }} />{" "}
-              Showcase profile to top companies and consultants.
+              <DoneIcon style={{ color: "#4a90e2" }} /> Showcase profile to top
+              companies.
             </p>
             <p>
-              <DoneIcon style={{ color: "#4a90e2", marginTop: "2%" }} /> Know
-              application status on applied jobs.
+              <DoneIcon style={{ color: "#4a90e2" }} /> Track application status.
             </p>
           </div>
-          <div style={{ marginLeft: "0%", marginTop: "5%" }}>
-            <Link to="/signup" style={{ textDecoration: "none" }}>
-              <button variant="outlined" style={{ marginLeft: "1%" }}>
-                Register For Free
-              </button>
-            </Link>
-          </div>
+
+          <Link to="/signup" style={{ textDecoration: "none" }}>
+            <button type="button">Register For Free</button>
+          </Link>
+
           <img
             src="https://static.naukimg.com/s/5/105/i/register.png"
-            style={{ width: "40%", marginLeft: "45%", marginBottom: "10%" }}
+            style={{ width: "40%", marginLeft: "45%" }}
             alt=""
           />
         </Box>
+
         <div className="form_data">
           <div className="form_heading">
             <p>Welcome Back, Log In</p>
           </div>
-          <form>
+
+          <form onSubmit={submitHandler}>
             <div className="form_input">
-              <label htmlFor="email">Email/username</label>
+              <label>Email/username</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                name="email"
-                id="email"
-                placeholder="Enter Your email here "
+                placeholder="Enter your email"
               />
             </div>
+
             <div className="form_input">
-              <label htmlFor="password">Password</label>
+              <label>Password</label>
               <div className="two">
                 <input
-                  type={!passShow ? "password" : "text"}
+                  type={passShow ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  name="password"
-                  id="password"
-                  placeholder="Enter Your password"
+                  placeholder="Enter password"
                 />
+
                 <div
                   className="showpass"
                   onClick={() => setPassShow(!passShow)}
                 >
-                  {!passShow ? "Show" : "Hide"}
+                  {passShow ? "Hide" : "Show"}
                 </div>
               </div>
             </div>
-            <button className="btn" onClick={submitHandler}>
-              Login
+
+            <button className="btn" type="submit" disabled={loading}>
+              {loading ? "Logging in..." : "Login"}
             </button>
-            <button className="btn1">Login With OTP </button>
-            <div>
-              <hr
-                style={{
-                  width: "120%",
-                  marginLeft: "-20px",
-                  marginTop: "30px",
-                }}
+
+            <button className="btn1" type="button">
+              Login With OTP
+            </button>
+
+            <hr style={{ marginTop: "20px" }} />
+
+            <button className="btn2" type="button">
+              <img
+                style={{ width: "5%" }}
+                src="https://www.freepnglogos.com/uploads/google-logo-png/google-logo-png-google-icon-logo-png-transparent-svg-vector-bie-supply-14.png"
+                alt=""
               />
-              <button className="btn2 ">
-                {" "}
-                <img
-                  style={{ width: "5%", marginTop: "1%" }}
-                  src="https://www.freepnglogos.com/uploads/google-logo-png/google-logo-png-google-icon-logo-png-transparent-svg-vector-bie-supply-14.png"
-                  alt=""
-                />{" "}
-                Login With Google{" "}
-              </button>
-            </div>
+              Login With Google
+            </button>
           </form>
+
           <ToastContainer />
         </div>
       </div>

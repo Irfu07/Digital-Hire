@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # JobPanda.com 
 
 Welcome! This Readme contains details about our project. We have built a cloned website of naukri.com clone with some of its basic functionalities. This overall project was a part of our construct week at Masai School.
@@ -44,3 +45,7 @@ jobpanda.vercel.app/
 - Mongoose
 - Bcrypt
 - Json Web Token
+=======
+# Digital-Hire
+A website in which you search job on basis of resume and ai suggest you job according to your resume
+>>>>>>> 1467641891f1a457fc7b68e1b24d121dcd997cff
